@@ -1,0 +1,24 @@
+{
+  "name": "yardcalckit",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/engine.test.mjs",
+    "test:release": "node tests/release.mjs",
+    "test:ui": "node tests/browser.mjs",
+    "verify": "pnpm test && pnpm check && pnpm build && pnpm run test:ui && pnpm run test:release"
+  },
+  "dependencies": {
+    "astro": "^6.4.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3"
+  }
+}

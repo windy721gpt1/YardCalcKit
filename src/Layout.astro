@@ -1,0 +1,24 @@
+---
+import './style.css'
+interface Props { title:string; description:string; missing?:boolean }
+const {title,description,missing}=Astro.props
+const path=Astro.url.pathname
+---
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title} | YardCalcKit</title>
+<meta name="description" content={description}/>
+<link rel="icon" href="/icon.svg"/>
+{Astro.site&&!missing?<link rel="canonical" href={new URL(path,Astro.site)}/>:<meta name="robots" content="noindex, nofollow"/>}
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/icon.svg" alt="" width="37" height="37"/>YardCalcKit</a>
+<nav><a href="/" aria-current={path==='/'||path.includes('calculator')?'page':undefined}>Calculators</a><a href="/methodology/">Methodology</a><a href="/about/">About</a></nav>
+</div></header>
+<main class="wrap"><slot/></main>
+<footer><div class="wrap bar"><strong>© YardCalcKit</strong><nav><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></nav></div></footer>
+</body></html>

@@ -1,0 +1,7 @@
+---
+interface Props {name:string;label:string;unit:string;initial?:string}
+const {name,label,unit,initial=''}=Astro.props
+---
+<label class="field">{label}<span class:list={['box',{money:unit==='$'}]}>
+<input name={name} type="text" inputmode="decimal" value={initial} aria-describedby={name+'Error'}/><span>{unit}</span></span>
+<small id={name+'Error'}></small></label>

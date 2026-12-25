@@ -1,0 +1,24 @@
+---
+const {mulch=false}=Astro.props
+const soil=mulch?'#ad5928':'#70402a'
+---
+<svg viewBox="0 0 420 245" aria-hidden="true" class="garden">
+<defs>
+<g id={mulch?'m':'s'}>
+<path d="M0 0Q-15 -74 -4 -87Q20 -78 0 0" fill="#609043"/>
+<path d="M0 0Q-5 -64 -46 -59Q-52 -30 0 0" fill="#285e42"/>
+<path d="M0 0Q-1 -58 44 -69Q52 -25 0 0" fill="#38784c"/>
+<path d="M0 0Q-53 -12 -37 -32Q-12 -33 0 0M0 0Q12 -45 39 -34Q40 -9 0 0" fill="#92b649"/>
+<path d="M0 0L-34 -46M0 0L33 -54M0 0L-3 -65M0 0L30 -27M0 0L-29 -26" fill="none" stroke="#194732" stroke-width="1.6"/>
+</g>
+</defs>
+<ellipse cx="211" cy="201" rx="189" ry="24" fill="#21442e" opacity=".11"/>
+<path fill="#dfab68" d="M23 125L149 79 393 113 265 178Z"/>
+<path fill={soil} d="M39 126L150 87 374 115 264 166Z"/>
+{Array.from({length:65},(_,i)=> <path d={`M${70+i*59%253} ${119+(i*17%26)+(i*59%253)*.11-15}l${mulch?10:3} ${i%2?2:-2}`} stroke={i%3?'#492b21':'#e59954'} stroke-width="3" stroke-linecap="round"/>)}
+{[[145,115,.96],[245,129,.78],[311,121,.55],[89,134,.62],[192,146,.72]].map(([x,y,s])=><use href={mulch?'#m':'#s'} transform={`translate(${x} ${y}) scale(${s})`}/>)}
+<path fill="#c58146" d="M23 125L265 169V223L23 174Z"/><path fill="#98552d" d="M265 169L393 113V164L265 223Z"/>
+<path d="M23 149L265 196L393 138M44 132v45M247 167v51M377 121v49" fill="none" stroke="#693b26" stroke-width="2" opacity=".6"/>
+<path d="M52 137l74 14m-39 5 117 21M55 165l125 24m-33 -1 86 17M282 172l78 -34m-54 60 55 -26" stroke="#f4bd79" stroke-linecap="round" stroke-width="2" opacity=".65"/>
+{[34,256,385].map(x=>[0,25].map(y=><circle cx={x} cy={y+(x===34?139:x===256?181:130)} r="2" fill="#442e25"/>))}
+</svg>

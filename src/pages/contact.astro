@@ -1,0 +1,8 @@
+---
+import Layout from '../Layout.astro'
+const email=import.meta.env.FEEDBACK
+---
+<Layout title="Contact" description="Report a calculator issue or suggest a yard planning improvement to the YardCalcKit maintainer."><article><h1>Contact</h1>
+<p>Found a calculation that looks off? Tell us which tool you used, what you expected and what you saw. Use sample numbers and leave out personal information.</p>
+{email?<a href={'mailto:'+email}>{email}</a>:<p>Email contact is unavailable in this preview.</p>}
+</article></Layout>

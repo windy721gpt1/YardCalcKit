@@ -1,0 +1,62 @@
+---
+import Field from '../Field.astro'
+import Layout from '../Layout.astro'
+import { materials, type Material } from '../materials'
+export function getStaticPaths(){return materials.map(m=>({params:{slug:m.slug},props:{m}}))}
+interface Props {m:Material}
+const {m}=Astro.props
+const title=m.name+' Calculator'
+---
+<Layout title={title+' – Cubic Yards, Bags & Cost'} description={m.intro+' Enter feet and inches to get a shopping list and compare prices before tax.'}>
+<a class="back" href="/">← All calculators</a>
+<div class="heading"><div><h1>{title}</h1><p>{m.intro}</p></div>
+<div class="actions"><button id="load">Load example</button><button id="reset">Reset</button></div></div>
+<p id="sample" hidden>Example prices only.</p>
+<noscript>Enable JavaScript to calculate your order. The formulas and example below work offline on paper.</noscript>
+<form autocomplete="off" data-name={m.name} data-example={JSON.stringify(m.example)}>
+<section class="card measurements">
+<h2>Project measurements</h2>
+<div class="switch" role="group" aria-label="Measure by">
+<label><input type="radio" name="mode" value="dimensions" checked/>Dimensions</label>
+<label><input type="radio" name="mode" value="area"/>Area</label>
+</div>
+<div class="pair" data-mode="dimensions">
+<Field name="lengthFt" label="Length" unit="ft"/><Field name="widthFt" label="Width" unit="ft"/>
+</div>
+<div data-mode="area" hidden><Field name="areaFt2" label="Area" unit="sq ft"/></div>
+<div class="pair"><Field name="depthIn" label="Depth" unit="in"/><Field name="extraPct" label="Extra" unit="%" initial="0"/></div>
+<svg class="diagram" viewBox="0 0 330 112" role="img" aria-label="Bed dimensions, not to scale">
+<path d="M47 52L135 17L281 42L195 82Z" fill={m.label?'#c67a43':'#91603e'}/>
+<path d="M47 52L195 82V96L47 66Z" fill="#714128"/><path d="M195 82L281 42V56L195 96Z" fill="#4e301e"/>
+{Array.from({length:42},(_,i)=><path d={`M${65+i%7*20+Math.floor(i/7)*13} ${51+i%7*4-Math.floor(i/7)*5.5}l4 -1`} stroke="#f1c289" opacity=".5" stroke-width="2"/>)}
+<g data-mode="dimensions"><text id="length" transform="translate(115 93) rotate(11)">Length</text><text id="width" transform="translate(80 25) rotate(-21)">Width</text></g>
+<text data-mode="area" id="surface" x="163" y="55" fill="white">Area</text>
+<path d="M285 42h8m-4 0v14m-4 0h8" stroke="currentColor"/><text id="depth" x="291" y="76">Depth</text>
+</svg>
+</section>
+<section class="card need" aria-live="polite" aria-atomic="true"><h2>Material needed</h2><p id="hint">Enter your measurements to see volume and order quantities.</p>
+<div id="totals" hidden><div class="pair"><div><strong id="yards"></strong>cu yd</div><div><strong id="volume"></strong>cu ft</div></div><p id="base"></p><p hidden id="saving"></p></div></section>
+<div class="quotes"><h2>Purchase options <small>Optional</small></h2>
+<details class="card" id="bag"><summary>Bagged {m.name.toLowerCase()}</summary>
+{m.label&&<div class="switch" role="group" aria-label="Bag volume source"><label><input type="radio" name="source" value="direct" checked/>Bag size</label><label><input type="radio" name="source" value="label"/>From label</label></div>}
+<div data-source="direct"><Field name="bagFt3" label="Bag size" unit="cu ft"/></div>
+{m.label&&<div data-source="label" hidden><p>Use the depth printed on the bag, even if your project depth differs.</p><div class="pair"><Field name="coverageFt2" label="Coverage per bag" unit="sq ft"/><Field name="labelDepthIn" label="Label depth" unit="in"/></div><p id="capacity"></p></div>}
+<div class="pair"><Field name="bagPrice" label="Price per bag" unit="$"/><Field name="bagDelivery" label="Bag delivery" unit="$"/></div>
+<p>Enter 0 for free pickup or delivery.</p></details>
+<details class="card" id="bulk"><summary>Bulk {m.name.toLowerCase()}</summary>
+<div class="pair"><Field name="minYd3" label="Minimum order" unit="cu yd"/><Field name="stepYd3" label="Order increment" unit="cu yd"/></div>
+<p>Increments count from zero. Steps starting at a minimum that isn’t a whole multiple are unsupported.</p>
+<div class="pair"><Field name="bulkPrice" label="Bulk price per cu yd" unit="$"/><Field name="bulkDelivery" label="Bulk delivery" unit="$"/></div><p>Enter 0 for free delivery.</p></details></div>
+<section class="card list" hidden><h2>Shopping list</h2><div aria-live="polite" id="items"></div>
+<details id="precision"><summary>More precision</summary><div id="exact"></div></details>
+<button type="button" id="copy">Copy list</button><span id="feedback" role="status"></span>
+<textarea hidden readonly aria-label="Select and copy your list"></textarea></section>
+</form>
+<article>
+<h2>How to calculate {m.name.toLowerCase()}</h2><p>{m.method}</p>
+<h3>Worked example</h3><p>{m.worked} Example prices only.</p><p>{m.limit}</p>
+<h2>Common questions</h2>{m.faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}
+<p>Reviewed {m.reviewed} · <a href="/methodology/">Formulas and rounding</a> · {materials.filter(x=>x!==m).map(x=><a href={'/'+x.slug+'/'}>{x.name} Calculator</a>)}</p>
+</article>
+<script>import '../client'</script>
+</Layout>

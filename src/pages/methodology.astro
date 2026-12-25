@@ -1,0 +1,19 @@
+---
+import Layout from '../Layout.astro'
+import {materials} from '../materials'
+---
+<Layout title="Calculation Methodology" description="Check volume conversions, whole-bag rounding, bulk order increments and pre-tax delivery estimates.">
+<article><h1>Calculation methodology</h1>
+<h2>From a bed to cubic yards</h2>
+<p>Area in square feet = length × width in feet. You can also enter a measured area. Base cubic feet = area × depth in inches ÷ 12. Multiply by (1 + extra percent ÷ 100) once. Divide by 27 to convert cubic feet to cubic yards.</p>
+<p>We use US customary length units. One foot has 12 inches and one yard has 3 feet, so a cubic yard has 3 × 3 × 3 = 27 cubic feet.</p>
+<h2>What you can buy</h2>
+<p>Divide total cubic feet by cubic feet per bag and round up to a whole bag. For mulch, label coverage × label depth ÷ 12 gives cubic feet per bag.</p>
+<p>Take the larger of the required yards and the minimum order. Divide by the order increment, round up and multiply back by the increment. Multiples start at zero. Check with the seller if they start at a different minimum. Without an increment we estimate a continuous quantity.</p>
+<h2>Delivered prices</h2>
+<p>Multiply each purchase quantity by its USD unit price. Round each subtotal to the nearest cent, with half cents rounded up, then add that option’s delivery fee once. Enter 0 for free delivery. We compare only complete totals, before tax. Blank prices are unknown. No prices are fetched.</p>
+<h2>How we check the math</h2>
+<p>We checked the unit conversions against <a href="https://www.nist.gov/system/files/documents/2026/12/08/appc-27-HB44-20261202.pdf#page=6">NIST Handbook 44, Appendix C (PDF)</a>. Bag sizes come from your package label. Ask your supplier for minimums, increments and a delivery quote for your address.</p>
+<p>We keep exact fractions until rounding is required. Regression tests include exact multiples, a fraction above an increment, missing delivery fees and label conversions. Displayed values may be rounded. Use the order quantities when talking to a supplier.</p>
+{materials.map(m=><p><a href={'/'+m.slug+'/'}>{m.name} Calculator</a> · Reviewed {m.reviewed}</p>)}
+</article></Layout>

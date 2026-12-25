@@ -1,0 +1,24 @@
+---
+import Layout from '../Layout.astro'
+import Garden from '../Garden.astro'
+import { materials } from '../materials'
+---
+<Layout title="Yard Material Calculators for Topsoil and Mulch" description="Plan a garden bed in feet and inches. Estimate cubic yards, whole bags and delivered costs for topsoil or mulch.">
+<section class="hero">
+<div><div class="eyebrow">Garden planning tools</div>
+<h1>Yard Material Calculators</h1>
+<p>Find out how much to buy and whether bags or bulk delivery cost less.</p></div>
+<Garden/>
+</section>
+<h2>Choose a material</h2>
+<div class="cards">{materials.map(m=><a class="card material" href={'/'+m.slug+'/'}>
+<svg viewBox="0 0 84 84" width="84" aria-hidden="true">
+<rect width="84" height="84" rx="20" fill={m.label?'#f9ebd9':'#e7efdc'}/>
+<path d="M9 59Q14 50 21 49Q33 32 44 37Q53 34 63 47L76 59Q42 69 9 59" fill={m.label?'#aa5226':'#69412d'}/>
+{Array.from({length:16},(_,i)=><path d={`M${22+i*17%38} ${46+i*7%14}l${m.label?8:2} ${i%2?-3:3}`} stroke={i%3?'#442c1e':'#f7b271'} stroke-width="3" stroke-linecap="round"/>)}
+{!m.label&&<path d="M40 42Q44 21 21 21Q19 36 39 35L39 42ZM40 34Q37 13 62 14Q59 32 40 34" fill="#397745"/>}
+</svg>
+<div><h3>{m.name} Calculator</h3><p>{m.label?'Use bag coverage or volume to plan a fresh layer.':'Estimate fill for a new or existing garden bed.'}</p></div><span>→</span>
+</a>)}</div>
+<section class="before"><h2>Before you start</h2><p>Measure length and width in feet or use square footage. Choose a depth in inches. For a cost comparison, have your bag size, unit prices, delivery fees and bulk ordering rules handy. You can get quantities without prices.</p></section>
+</Layout>
