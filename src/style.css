@@ -458,6 +458,21 @@ article details p {
 article p {
   line-height: 1.75;
 }
+@media (max-width: 799px) {
+  main:has(.hero) { padding-top: 14px }
+  .hero { margin: 0 0 16px; padding: 18px }
+  .hero .garden, .hero .eyebrow { display: none }
+  .hero h1 { font-size: 2rem; max-width: none }
+  .hero p { margin-top: 8px; font-size: 1rem }
+  .cards { margin-top: 10px; gap: 10px }
+  .material { padding: 12px }
+}
+@media (max-width: 360px) {
+  .hero { padding: 14px }
+  .hero h1 { font-size: 1.8rem }
+  .material svg { width: 36px }
+  .material p { line-height: 1.3 }
+}
 @media (max-width: 560px) {
   header .bar {
     justify-content: center;

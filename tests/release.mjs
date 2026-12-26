@@ -91,7 +91,15 @@ try {
   })
   await build({ outDir: output, logLevel: 'error' })
   const map = read('sitemap.xml')
-  assert.equal(map.match(/<loc>/g)?.length, 7)
+  const key = 'd16dd3f3e62e48ab90bf62f85f3aa51b'
+  assert.equal(read(key+'.txt'), key)
+  assert.equal(map.match(/<loc>/g)?.length, 8)
+  for (const [file,w,h] of [['share.png',1200,630],['apple-touch-icon.png',180,180],['icon-96.png',96,96],['icon-192.png',192,192]]) {
+    const data = readFileSync(join(output,file))
+    assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],[w,h])
+  }
+  const ico = readFileSync(join(output,'favicon.ico'))
+  assert.deepEqual([ico[6],ico[22],ico[38]],[16,32,48])
   for (const route of [
     '',
     ...materials.map((m) => m.slug + '/'),
@@ -99,6 +107,7 @@ try {
     'privacy/',
     'contact/',
     'methodology/',
+    'terms/',
   ]) {
     const url = process.env.SITE_URL + '/' + route
     const html = read(route + 'index.html')
@@ -106,6 +115,18 @@ try {
     assert.ok(html.includes('rel="canonical" href="' + url + '"'), url)
     assert.ok(!html.includes('noindex'))
     assert.ok(map.includes('<loc>' + url + '</loc>'))
+    if(route) assert.ok(read('llms.txt').includes('('+url+')'))
+    assert.ok(html.includes('property="og:url" content="'+url+'"'))
+    assert.ok(html.includes('property="og:image" content="https://yard.test/share.png"'))
+    assert.ok(html.includes('name="twitter:card" content="summary_large_image"'))
+    const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph']
+    assert.equal(graph[0]['@type'],route?'BreadcrumbList':'WebSite')
+    const m=materials.find(item=>route===item.slug+'/')
+    if(m){
+      assert.equal(graph[1]['@type'],'WebApplication')
+      assert.equal(graph[2]['@type'],'FAQPage')
+      assert.deepEqual(graph[2].mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),m.faq)
+    }
   }
   assert.match(read('contact/index.html'), /mailto:feedback@yard.test/)
   assert.match(read('robots.txt'), /Sitemap: https:\/\/yard.test\/sitemap.xml/)

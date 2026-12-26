@@ -1,9 +1,29 @@
 ---
 import './style.css'
 import AnalyticsChoice from './AnalyticsChoice.astro'
+import { materials } from './materials'
 interface Props { title:string; description:string; missing?:boolean }
 const {title,description,missing}=Astro.props
 const path=Astro.url.pathname
+const url=Astro.site && !missing ? new URL(path, Astro.site).href : ''
+const material=materials.find(m=>path==='/'+m.slug+'/')
+const share=url && new URL('/share.png',url).href
+const label=material ? material.name+' Calculator' : title
+const graph = path==='/' ? [
+  {'@type':'WebSite',name:'YardCalcKit',url,description,inLanguage:'en-US'}
+] : [
+  {'@type':'BreadcrumbList',itemListElement:[
+    {'@type':'ListItem',position:1,name:'YardCalcKit',item:Astro.site?.href},
+    {'@type':'ListItem',position:2,name:label,item:url}
+  ]},
+  ...(material ? [
+    {'@type':'WebApplication',name:label,url,description,applicationCategory:'UtilitiesApplication',
+     operatingSystem:'Any',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+    {'@type':'FAQPage',mainEntity:material.faq.map(([name,text])=>({
+      '@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}
+    }))}
+  ] : [])
+]
 ---
 <!doctype html>
 <html lang="en-US">
@@ -12,7 +32,26 @@ const path=Astro.url.pathname
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{title} | YardCalcKit</title>
 <meta name="description" content={description}/>
-<link rel="icon" href="/icon.svg"/>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"/>
+<link rel="icon" href="/icon-96.png" sizes="96x96"/>
+<link rel="icon" href="/icon-192.png" sizes="192x192"/>
+<link rel="icon" href="/icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+{url && <>
+<meta property="og:title" content={title+' | YardCalcKit'}/>
+<meta property="og:description" content={description}/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content={url}/>
+<meta property="og:image" content={share}/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="YardCalcKit topsoil and mulch calculators with a planted garden bed"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content={title+' | YardCalcKit'}/>
+<meta name="twitter:description" content={description}/>
+<meta name="twitter:image" content={share}/>
+<script type="application/ld+json" is:inline set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}/>
+</>}
 {(import.meta.env.YARD_GA4 || import.meta.env.YARD_PVUV) && <script is:inline>
   // A maintainer may start a self-test on any page, including the homepage.
   if (new URLSearchParams(location.search).get('selftest') === '1') {
@@ -29,5 +68,5 @@ const path=Astro.url.pathname
 <main class="wrap"><slot/>
 {import.meta.env.YARD_PVUV && !missing && !path.includes('calculator') && path!=='/privacy/' && <AnalyticsChoice />}
 </main>
-<footer><div class="wrap bar"><strong>© YardCalcKit</strong><nav><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></nav></div></footer>
+<footer><div class="wrap bar"><strong>© YardCalcKit</strong><nav aria-label="Footer"><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></nav></div></footer>
 </body></html>

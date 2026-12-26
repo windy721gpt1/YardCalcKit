@@ -158,24 +158,24 @@ try {
   await fill({ lengthFt: '20', widthFt: '10', depthIn: '3' })
   await page.click('#copy')
   await check('mulch', 'start', 'complete', 'copy')
-  for (const path of ['/', '/methodology/', '/about/', '/contact/', '/privacy/']) {
+  for (const path of ['/', '/methodology/', '/about/', '/contact/', '/terms/', '/privacy/']) {
     await go(path)
     assert.equal((await tracker()).url, origin + path)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
   assert.match(await page.innerText('article'), /PVUV.ai privacy policy/)
   assert.doesNotMatch(await page.innerText('article'), /Google Analytics/)
-  assert.equal(scripts.length, 8)
+  assert.equal(scripts.length, 9)
   assert.ok(scripts.every((x) => !x))
   await go('/?selftest=1')
   await go(top)
   await page.click('#load')
   assert.equal(await page.locator('iframe').count(), 0)
-  assert.equal(scripts.length, 8)
+  assert.equal(scripts.length, 9)
   assert.deepEqual(unexpected, [])
   assert.deepEqual(errors, [])
   console.log(
-    'PVUV passed: seven pages, provider isolation, consent, delayed load, four events, samples, self-test, withdrawal. All external requests intercepted.',
+    'PVUV passed: eight pages, provider isolation, consent, delayed load, four events, samples, self-test, withdrawal. All external requests intercepted.',
   )
 } finally {
   await browser?.close()

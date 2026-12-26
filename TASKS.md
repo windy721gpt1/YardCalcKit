@@ -54,4 +54,16 @@
 - [x] 向 Cloudflare Pages 添加主域名，配置 main 正式构建、PVUV 和别名重定向。
 - [x] 6e13f6d 正式部署成功。HTTPS 七页 200、自引用 canonical、无 noindex，robots 允许抓取，sitemap 七条，缺失页 404。联系邮箱启用 Cloudflare 邮件保护，PVUV 隔离页可访问。
 - [x] Cloudflare Bulk Redirects 的 yardcalckit_aliases 列表已生效。www 和默认 Pages 域名实测 301，保留路径和查询参数。
-- [ ] 提交 GSC 并检查核心 URL，待真实访客同意后核对 PVUV。
+- [x] GSC 域名验证通过，保留 Cloudflare TXT。sitemap.xml 提交成功，Google 已发现 7 页。首页、Topsoil、Mulch 显示已发现尚未收录，首页实时测试可编入索引。
+- [ ] Google 手动请求收录均返回提交错误，首页重试仍失败。稍后复查三页并对未收录页重试。待真实访客同意后核对 PVUV。
+
+## 通用上线清单复核
+- [x] 完成[逐项复核](LAUNCH-AUDIT.md)，记录公网检查、本地回归与待验证事项。
+- [ ] 优先改善小屏首页选材入口，核对来源归因限制和实际访问。
+- [ ] 补充分享元数据、分享图和图标，评估结构化数据、服务条款及可用性监控。
+
+## P0 / P1 补强 · 2026-12-26
+- [x] 手机首页两张卡片在 320×568 内完整显示。PRD 限制自定义参数为工具标识，继续隔离来源和输入值。
+- [x] 新增分享卡片、图标、结构化数据、Terms 和 llms.txt，站点地图扩至八页。
+- [x] Lighthouse 12.8.2 手机模拟，本地正式构建首页、Topsoil、Mulch 的性能、无障碍、最佳实践及 SEO 均为 100，LCP 0.9 秒，CLS 0。真实用户指标另行观察。
+- [ ] 外部验收包括 PVUV 实际数据、AI 访问、Bing 资源、IndexNow 接收及真实设备表现。

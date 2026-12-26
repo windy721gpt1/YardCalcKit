@@ -7,6 +7,7 @@ const routes = [
   'contact/',
   'methodology/',
   'privacy/',
+  'terms/',
 ]
 export const GET: APIRoute = ({ site }) =>
   new Response(

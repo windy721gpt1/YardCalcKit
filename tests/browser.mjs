@@ -10,6 +10,7 @@ const routes = {
   '/about/': 'About YardCalcKit',
   '/contact/': 'Contact',
   '/privacy/': 'Privacy',
+  '/terms/': 'Terms of Use',
   '/methodology/': 'Calculation methodology',
   '/topsoil-calculator/': 'Topsoil Calculator',
   '/mulch-calculator/': 'Mulch Calculator',
@@ -53,7 +54,7 @@ try {
     }),
   )
   for (const width of [320, 390, 1280]) {
-    await page.setViewportSize({ width, height: 850 })
+    await page.setViewportSize({ width, height: width === 320 ? 568 : 800 })
     for (const route of Object.keys(routes)) {
       const response = await page.goto(origin + route)
       assert.equal(response.status(), 200)
@@ -65,6 +66,13 @@ try {
       if (route === '/privacy/')
         assert.match(await page.innerText('article'), /Analytics are off on this build/)
       await fit()
+      if (route === '/') {
+        const cards = await page.locator('.material').evaluateAll(nodes =>
+          nodes.map(node => node.getBoundingClientRect().bottom))
+        assert.equal(cards.length, 2)
+        assert.ok(cards.every(y => y <= page.viewportSize().height), width + ': ' + cards)
+        console.log('Card bottom edges', width, cards)
+      }
       if (process.env.SHOTS && width === 1280 && route === '/')
         await page.screenshot({ path: 'dist/home.png' })
       if (!route.includes('calculator')) continue

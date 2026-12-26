@@ -35,9 +35,9 @@ pnpm preview --host 127.0.0.1 --port 4321
 
 若同时启用，PVUV 优先，即使 ID 无效也不回退到 GA4。可移除 PVUV 开关后重建以停用。切换服务时需重新取得针对相应服务的同意。
 
-用户同意后，七个公开页面通过[官方脚本](https://www.pvuv.ai/zh/docs)计量页面浏览和访问者。脚本在同源空白文档中运行，只使用当前页面路径，不带来源、查询参数及锚点。关闭传感器、下载、退出意图、广告防护和单页路由统计。脚本默认监听器接触不到主表单的交互。来源归因、交互质量与机器人判定可能和直接嵌入不同。撤回同意会移除统计文档，SDK 可能在卸载时发出本次页面的结束事件。Cookie 和本地存储由浏览器共享，选择按标签页生效。详见 [PVUV 隐私政策](https://www.pvuv.ai/privacy)。
+用户同意后，八个公开页面通过[官方脚本](https://www.pvuv.ai/zh/docs)计量页面浏览和访问者。脚本在同源空白文档中运行，只使用当前页面路径，不带来源、查询参数及锚点。关闭传感器、下载、退出意图、广告防护和单页路由统计。脚本默认监听器接触不到主表单的交互。来源归因、交互质量与机器人判定可能和直接嵌入不同。撤回同意会移除统计文档，SDK 可能在卸载时发出本次页面的结束事件。Cookie 和本地存储由浏览器共享，选择按标签页生效。详见 [PVUV 隐私政策](https://www.pvuv.ai/privacy)。
 
-`pnpm run test:pvuv` 使用模拟脚本和请求拦截，覆盖七页、延迟加载、四个事件、授权、撤回和自测。正式启用时还要核对 PVUV 后台的域名、访问量、流量分类、四个事件及 tool 参数。
+`pnpm run test:pvuv` 使用模拟脚本和请求拦截，覆盖八页、延迟加载、四个事件、授权、撤回和自测。正式启用时还要核对 PVUV 后台的域名、访问量、流量分类、四个事件及 tool 参数。
 
 项目不依赖统计运行。未采集时记录为“无数据”。默认预览构建不含 PVUV 站点 ID、PVUV 脚本地址和 GA4 发送逻辑。开发服务器、非正式分支、域名不匹配及 pages.dev 均不采集。维护者在正式站自测时从带 `?selftest=1` 的 URL 进入，整标签页停用统计，关闭该标签页结束自测。不要用普通访客的已同意会话自测。
 
@@ -65,4 +65,4 @@ pnpm preview --host 127.0.0.1 --port 4321
 
 Cloudflare Pages 的 yardcalckit.pages.dev 项目 main 分支默认启用正式构建，使用 https://yardcalckit.com、contact@yardcalckit.com 和 PVUV。显式设置 RELEASE=preview 或 PVUV_ENABLED=false 可分别恢复预览或关闭统计，修改后需重新构建。其他环境正式构建需指定 RELEASE=production、SITE_URL 和 CONTACT_EMAIL。邮箱会出现在公开页面中。
 
-上线时配置别名到主域的永久重定向。核对七个页面的 HTTPS、200、自引用 canonical、联系地址和 404。确认 robots.txt 和 sitemap.xml 后提交 Google Search Console。详见 TASKS.md。
+上线时配置别名到主域的永久重定向。核对八个页面的 HTTPS、200、自引用 canonical、联系地址和 404。确认 robots.txt 和 sitemap.xml 后提交 Google Search Console。详见 TASKS.md。
