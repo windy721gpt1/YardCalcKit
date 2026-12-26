@@ -45,6 +45,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: {
     define: {
+      'import.meta.env.YARD_AFFILIATES': JSON.stringify(live && process.env.AFFILIATES_ENABLED === 'true' ? 'on' : ''),
       'import.meta.env.FEEDBACK': JSON.stringify(live ? CONTACT_EMAIL : ''),
       'import.meta.env.YARD_GA4': JSON.stringify(ga4),
       'import.meta.env.YARD_PVUV': JSON.stringify(pvuv),

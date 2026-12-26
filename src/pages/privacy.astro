@@ -1,5 +1,7 @@
 ---
 import Layout from '../Layout.astro'
+import { hasOffers } from '../affiliate-site'
+const affiliates=hasOffers(Astro.site?.origin)
 import AnalyticsChoice from '../AnalyticsChoice.astro'
 const pvuv = import.meta.env.YARD_PVUV
 const ga4 = import.meta.env.YARD_GA4
@@ -22,7 +24,11 @@ const ga4 = import.meta.env.YARD_GA4
 </ul>
 <p>The only custom detail sent with each action is the calculator name (topsoil or mulch). Examples, including edits to them, are excluded. We count each action once per calculator in a tab until 30 minutes of inactivity. Reset clears the form without restarting that timer.</p>
 {ga4 && <p>After you opt in, Google may use session cookies, browser and device information, network information such as your IP address, and automatic session events to provide analytics. See <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">how Google uses data from partner sites</a>.</p>}
-<p>We do not display ads or enable advertising personalization.</p>
+{affiliates ? <>
+<h2>Affiliate links</h2>
+<p>We may earn a commission if you buy through a marked link. The partner or its network may use cookies and a referral identifier to attribute purchases when you follow the link. Their privacy policies apply on their sites. We do not add your calculator entries to links or personalize ads.</p>
+{pvuv && <p>With analytics enabled, PVUV.ai counts affiliate link clicks by calculator. These clicks are separate from the four calculator actions. Declining analytics does not remove referral identifiers from partner links.</p>}
+</> : <p>We do not display ads or enable advertising personalization.</p>}
 <h2>Your choice</h2>
 {pvuv && <p>When you withdraw consent, PVUV.ai may send a final page exit event as the tracker closes. Your choice applies to this tab. Browser cookies and local storage can be shared across tabs.</p>}
 <p>When available, use the controls below or under the calculator to allow or decline analytics. Declining stops future tracking. It doesn’t erase events already sent. We use tab storage for your choice, the last activity time and which actions have been counted. Closing the tab normally clears this storage. You can clear site data in your browser.</p>

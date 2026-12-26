@@ -1,4 +1,5 @@
-import type { EventName, Tool } from './session'
+import type { EventName as CalculatorEvent, Tool } from './session'
+type EventName = CalculatorEvent | 'affiliate_click'
 
 type Dispatch = (command: 'event', event: EventName, props: { tool: Tool }) => void
 

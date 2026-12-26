@@ -8,6 +8,24 @@ import { chromium } from 'playwright-core'
 // All HTTP requests are intercepted, including requests for the registered domain.
 const origin = 'https://yardcalckit.com'
 const id = 'AkdWNCM7'
+const affiliateTest = process.argv.includes('--affiliates')
+const referral = 'https://track.test/click?campaign=demo&ref=example'
+// Inject an isolated seller policy into this disposable build only.
+const sellerFixture = {
+  name: 'seller-fixture',
+  enforce: 'pre',
+  transform(code, file) {
+    if (file.endsWith('/affiliates/catalog.ts')) return code + ";networks.demo = { name: 'Demo', dashboard: 'https://admin.test/', status: 'approved' }\nprograms.demo = { network: 'demo', name: 'Demo', status: 'approved', topics: ['reselling'], description: 'Example tool.' }"
+    if (!file.endsWith('/affiliate-site.ts')) return
+    const site = {
+      enabled: true,
+      topics: ['reselling'],
+      placements: { '/topsoil-calculator/': ['demo'] },
+      links: { demo: { url: referral, host: 'track.test' } },
+    }
+    return code + '\nObject.assign(policy,' + JSON.stringify(site) + ')'
+  },
+}
 const out = mkdtempSync(join(tmpdir(), 'yard-pvuv-'))
 const mock = `
   window.events=[]
@@ -24,10 +42,11 @@ try {
     SITE_URL: origin,
     CONTACT_EMAIL: 'test@yard.test',
     PVUV_ENABLED: 'true',
+    AFFILIATES_ENABLED: 'true',
     GA4_ENABLED: 'true',
     GA4_MEASUREMENT_ID: 'G-TEST123456',
   })
-  await build({ outDir: out, logLevel: 'error' })
+  await build({ outDir: out, logLevel: 'error', vite: { plugins: affiliateTest ? [sellerFixture] : [] } })
   const files = new Map(
     readdirSync(out, { recursive: true }).map((name) => [
       '/' + name.split(sep).join('/'),
@@ -46,11 +65,16 @@ try {
   const scripts = [],
     unexpected = [],
     errors = []
+  const referrals = []
   let resolveScript
   const gate = new Promise((r) => (resolveScript = r))
   context.on('weberror', (e) => errors.push(e.error().message))
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url())
+    if (affiliateTest && url.href === referral) {
+      referrals.push(route.request().headers().referer)
+      return route.fulfill({ contentType: 'text/html', body: '<title>Test destination</title>' })
+    }
     if ([origin, 'https://preview.pages.dev'].includes(url.origin)) {
       const file = files.get(url.pathname.replace(/\/$/, '/index.html'))
       if (file) return route.fulfill({ path: file })
@@ -108,6 +132,25 @@ try {
   await page.reload()
   assert.match(await page.innerText('#analytics-choice'), /PVUV.ai/)
   await page.click(deny)
+  const card = page.locator('a[data-affiliate]')
+  assert.equal(await card.count(), affiliateTest ? 1 : 0)
+  const visit = async () => {
+    const popup = page.waitForEvent('popup')
+    await card.click()
+    const destination = await popup
+    await destination.waitForLoadState()
+    assert.equal(destination.url(), referral)
+    assert.equal(await destination.evaluate(() => window.opener), null)
+    await destination.close()
+  }
+  if (affiliateTest) {
+    assert.match(await page.innerText('aside'), /may earn a commission/)
+    assert.match(await page.innerText('#analytics-choice'), /affiliate links/)
+    assert.equal(await card.getAttribute('rel'), 'sponsored nofollow noopener noreferrer')
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    assert.deepEqual(referrals, [])
+    await visit()
+  }
   await page.click('#load')
   await page.click('#reset')
   assert.deepEqual(scripts, [])
@@ -141,7 +184,17 @@ try {
   await page.click('#copy')
   await page.click('#copy')
   await check('topsoil', 'start', 'complete', 'compare', 'copy')
+  if (affiliateTest) {
+    await card.evaluate(link => link.dispatchEvent(new Event('click')))
+    await check('topsoil', 'start', 'complete', 'compare', 'copy')
+    await visit()
+    await check('topsoil', 'start', 'complete', 'compare', 'copy', 'affiliate_click')
+  }
   await page.click(deny)
+  if (affiliateTest) {
+    await visit()
+    assert.deepEqual(referrals, [undefined, undefined, undefined])
+  }
   assert.equal(await page.locator('iframe').count(), 0)
   assert.equal(await page.inputValue('[name=lengthFt]'), '12.1234')
   assert.equal(await page.evaluate(() => localStorage.getItem('_pv_id')), null)
@@ -150,6 +203,7 @@ try {
   await fill({ lengthFt: '20' })
   await check('topsoil')
   await go(mulch)
+  assert.equal(await card.count(), 0)
   await page.click('#load')
   await fill({ depthIn: '4' })
   await page.click('#copy')
@@ -165,16 +219,19 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
   assert.match(await page.innerText('article'), /PVUV.ai privacy policy/)
+  assert.equal((await page.innerText('article')).includes('Affiliate links'), affiliateTest)
   assert.doesNotMatch(await page.innerText('article'), /Google Analytics/)
   assert.equal(scripts.length, 9)
   assert.ok(scripts.every((x) => !x))
   await go('/?selftest=1')
   await go(top)
+  if (affiliateTest) await visit()
   await page.click('#load')
   assert.equal(await page.locator('iframe').count(), 0)
   assert.equal(scripts.length, 9)
   assert.deepEqual(unexpected, [])
   assert.deepEqual(errors, [])
+  if (affiliateTest) console.log('Affiliate card passed: navigation, disclosure, consent, withdrawal, payload and self-test.')
   console.log(
     'PVUV passed: eight pages, provider isolation, consent, delayed load, four events, samples, self-test, withdrawal. All external requests intercepted.',
   )

@@ -1,4 +1,48 @@
-# YardCalcKit 开发清单
+# YardCalcKit 开发与运营清单
+
+## 90 天运营 · 第一个滚动周（2026-12-26 至 2027-01-01）
+
+依据[7 天上线与 90 天运营计划](https://chatgpt.com/space/page_cb552abf7850819184a19a93188e80ce)。提前上线，今天起按上海时间记运营日，原计划 1 月 23 日、2 月 22 日和 3 月 24 日的阶段截止日期保留。本周预算 510 分钟（8.5 小时），含每日巡检。不新增付费服务，不上线未核验的工具，不改核心标题、H1 和 URL。
+
+**每天前 10 分钟**　查首页和两工具是否可访问，查看 [GSC](https://search.google.com/search-console?resource_id=sc-domain%3Ayardcalckit.com)、[Bing](https://www.bing.com/webmasters/sitemaps?siteUrl=https://yardcalckit.com/) 的新增异常与 [PVUV](https://www.pvuv.ai/sites) 事件。记录报表日期及统计窗口，数据延迟记待更新。数量或金额错误优先复现、回退或撤下受影响工具，其他任务顺延。
+
+| 状态 | 运营日 | 分钟 | 当天任务与验收产物 |
+|---|---|---:|---|
+| 完成 | D1 · 12/26 | 60 | 建立上线基线，复核八页、抓取、别名和错误页，复跑单测，整理五人试用脚本。见下方记录。 |
+| 待办 | D2 · 12/27 | 60 | GSC 检查首页、Topsoil、Mulch，逐页记录索引状态、上次抓取和 Google 选择的规范网址。核对 Sitemap 是否已从 7 更新至 8。仅对仍未收录且实时测试通过的 URL 各重试一次，记录回执。核对 Bing IndexNow 明细。 |
+| 待办 | D3 · 12/28 | 75 | 核对 PVUV 四事件及来源限制。用真机移动网络从带 ?selftest=1 的首页进入两个工具，检查输入、报价缺失、复制和重置。记录设备、浏览器和问题。确定 5 名试用者，获准联系后发出邀请。 |
+| 待办 | D4 · 12/29 | 90 | 对 topsoil calculator 和 mulch calculator 分别记录美国英语自然结果前 10，逐项记录 URL、页面类型、袋数、运费、最低订量、步长与覆盖厚度。输出最多 3 条可验证缺口，不凭推测改页。 |
+| 待办 | D5 · 12/30 | 90 | 记录 asphalt calculator 美国英语前 10，核查压实厚度、密度来源和美吨/公吨。按下方脚本完成前 3 人试用，记录独立完成数与卡点。 |
+| 待办 | D6 · 12/31 | 75 | 完成余下 2 人试用，按 4/5 门槛判断。对照 2 家美国供应商记录 Gravel 计价单位、密度、最低量和运费规则，缺失项标未知。未约齐则记录实际人数并顺延。 |
+| 待办 | D7 · 01/01 | 60 | 复查八页收录及重复页，汇总首周记录。若三核心页仍未收录，核查 GSC 具体原因、规范化及 Cloudflare 事件。列出下周第一优先问题，并安排按 NAPA 和供应商资料交叉核验 3 组 Asphalt 样例，密度未知只算体积。 |
+
+### D1 执行记录 · 12 月 26 日
+
+- [x] 正式版 259ec5a。按公网 sitemap 逐页匿名 GET，8/8 直接返回 HTTPS 200，均有一个 H1、自引用 canonical、无 HTML noindex。标题与描述各有 8 个不同值。robots 允许抓取并声明正式站点地图。HTTP 首页、www 的 Topsoil、Pages 的 Mulch 均 301 到对应 HTTPS 主域路径。不存在的路径返回 404。pnpm test 35/35 通过。
+- [x] 合并当日后台验收记录。GSC 之前成功读取 7 页，新增 Terms 后待刷新。三核心页上次显示已发现尚未收录，手动请求报错。Bing Sitemap Success，发现 8 页。IndexNow 202，后台明细待出。全站实际收录数、美国非品牌展示和点击均未知。
+- [x] PVUV 当日后台快照约 3 UV、18 PV。事件次数 start 2、complete 2、copy 1，compare 未见。不同快照不混算，未核实同一时间窗的有效会话，少于 30 次开始只观察。拒绝统计者不计入漏斗，不上传来源、尺寸、价格或清单。
+- [x] 确认试用评分规则。下述数据为固定虚构样例，实际记录只留匿名编号、工具、是否独立答对及卡点。未联系外部人员。
+
+### 五人试用脚本
+
+从 https://yardcalckit.com/?selftest=1 新标签页开始，要求手填，不演示、不提示按钮位置。前三位做 Topsoil，后两位做 Mulch。结束关闭标签页。
+
+1. Topsoil — “A 20 by 10 ft bed needs 3 inches of topsoil. Allow 10% extra. Bags hold 1.5 cubic feet and cost $3.50 each with free pickup. Bulk soil is $45 per cubic yard in half-yard increments with $25 delivery. What would you buy and what would you pay before tax?”
+2. Mulch — “Cover 150 square feet with 2 inches of mulch. A $4 bag covers 12 square feet at 2 inches. Pickup is free. Bulk costs $35 per cubic yard, but delivery is unknown. How many bags would you buy, what would pickup cost, and can you tell which option costs less?”
+
+主持人答案仅供评分。Topsoil 选 37 袋，$129.50，较 2.5 yd³ 散装 $137.50 省 $8。Mulch 13 袋，$52，散装运费未知不能定胜负。独立给出数量、费用与正确比较判断才记通过。少于 4 人通过时先解决重复卡点再复测，不以自动测试代替真人。
+
+### 周报模板
+
+日期范围与数据截止日 ｜ Google、Bing 分开记已收录/已发布 ｜ 美国非品牌展示/点击（排除 YardCalcKit 及空格变体） ｜ 手动完成/开始会话（按工具，排除样例和自测） ｜ 比较、复制分列 ｜ 试用通过/实测人数 ｜ 收入/支出 USD ｜ 实际维护工时 ｜ 下周一项优先改动。缺数据记未知，首周按部分日期处理。连续两周相同需求或 3 人提出才评估加功能。
+
+## 联盟模块 · 本地验收
+
+- [x] 六个平台的空白目录（已清除账号、审核及佣金信息）、站点主题和页面匹配、佣金披露、可选 PVUV 点击统计。庭院站保持关闭。详见 [接入说明](AFFILIATES.md)。
+- [x] 40 项单测、类型检查、构建、三种宽度和八页回归、模拟广告站浏览器测试通过。未对外发送测试点击。
+- [ ] 未来有匹配站点时再核对该站的推广资格与真实链接。
+
+## 历史开发记录
 ## 首周
 - [x] 环境与远程仓库核对，初始化静态构建和锁文件
 - [x] P0 先写 T01–T10，再完成校验、体积、采购、报价和格式化
@@ -7,7 +51,7 @@
 - [x] P1 Mulch 标签模式和 M01–M03、复制及失败回退、尺寸 SVG
 - [x] 类型检查、构建、自动化测试、键盘、手机和桌面、网络检查
 - [ ] 运营准备，核查三个关键词前十结果及域名历史、商标、费用和可用性
-- [ ] 确认域名及反馈邮箱，Cloudflare 正式发布，检查 HTTPS、别名、200、404、canonical、robots 和 sitemap，提交 GSC
+- [x] 确认域名及反馈邮箱，Cloudflare 正式发布，检查 HTTPS、别名、200、404、canonical、robots 和 sitemap，提交 GSC
 ## 发布后
 - [ ] 邀请 5 人试用，至少 4 人独立读出购买量和费用或缺失信息
 - [ ] 每周跟踪收录及美国非品牌点击，统计关闭时完成率记无数据
@@ -68,4 +112,7 @@
 - [x] Lighthouse 12.8.2 手机模拟，本地正式构建首页、Topsoil、Mulch 的性能、无障碍、最佳实践及 SEO 均为 100，LCP 0.9 秒，CLS 0。真实用户指标另行观察。
 - [x] PVUV 后台已见访问量，IndexNow 八个网址提交返回 202，尚不代表收录。
 - [x] Bing 采用正式域名首页验证标签，无需 Google Search Console 全账号只读权限。保留标签以持续验证。
-- [ ] 核对 Bing 站点地图和 IndexNow 后台、AI 访问、四个事件的真实触发与真机表现。
+- [x] 259ec5a 已部署，Bing 单站验证完成，Sitemap 为 Success，发现 8 个网址。未授予跨站 GSC 权限。
+- [x] Cloudflare 七日记录中 BingBot 允许 4 次，GPTBot 和 PerplexityBot 各 1 次。ChatGPT-User 与 OAI-SearchBot 单独拦截关闭，暂无请求记录。
+- [x] PVUV 后台收到 start 2、complete 2、copy 1，属性均为 tool。compare 已通过本地测试，尚无后台样本。
+- [ ] 后续观察实际收录、IndexNow 明细、ChatGPT 搜索和代理访问、compare 事件及真机表现。

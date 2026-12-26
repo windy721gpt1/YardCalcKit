@@ -1,0 +1,23 @@
+---
+import type { Offer } from './select'
+interface Props { offer: Offer }
+const { offer } = Astro.props
+---
+<aside aria-label="Affiliate recommendation">
+  <p class="notice">Affiliate link · We may earn a commission if you buy through this link.</p>
+  <strong>{offer.name}</strong>
+  <p>{offer.description}</p>
+  <a data-affiliate={offer.id} href={offer.href} rel="sponsored nofollow noopener noreferrer"
+     target="_blank" referrerpolicy="no-referrer">Visit {offer.name} <span aria-hidden="true">↗</span></a>
+</aside>
+<style>
+  aside { box-sizing:border-box; max-width: 46rem; margin: 2rem auto; padding: 1.2rem;
+    border: 1px solid #c5d6c9; border-radius: 1rem; background: #f8fbf7; color: #173e30;
+    line-height: 1.5; overflow-wrap: anywhere; }
+  strong { display: block; font-size: 1.2rem; }
+  p { margin: .3rem 0; color: #40594c; }
+  .notice { margin: 0 0 .8rem; font-size: .9rem; }
+  a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: #17583e;
+    font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+</style>

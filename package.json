@@ -8,12 +8,13 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test tests/engine.test.mjs tests/analytics.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/analytics.test.mjs tests/affiliates.test.mjs",
     "test:release": "node tests/release.mjs",
     "test:ui": "node tests/browser.mjs",
     "test:ga4": "node tests/ga4-browser.mjs",
     "test:pvuv": "node tests/pvuv-browser.mjs",
-    "verify": "pnpm test && pnpm check && pnpm build && pnpm run test:ui && pnpm run test:release && pnpm run test:ga4 && pnpm run test:pvuv"
+    "test:affiliates": "node tests/pvuv-browser.mjs --affiliates",
+    "verify": "pnpm test && pnpm check && pnpm build && pnpm run test:ui && pnpm run test:release && pnpm run test:ga4 && pnpm run test:pvuv && pnpm run test:affiliates"
   },
   "dependencies": {
     "astro": "^6.4.8"

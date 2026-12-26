@@ -59,6 +59,10 @@ pnpm preview --host 127.0.0.1 --port 4321
 3. 仅在正式构建配置完整并获准采集后，同时设置 `GA4_ENABLED=true` 和 `GA4_MEASUREMENT_ID`（G- 加 10 位大写字母或数字）。任一缺失或格式错误均关闭。关闭时移除开关并重新构建。
 4. [基础同意模式](https://developers.google.com/tag-platform/security/concepts/consent-mode)下，当前标签页选择 Allow analytics 后，首次符合条件的事件才会加载 Google 标签。计算器下方和隐私页均可撤回。同意仅针对分析，广告权限始终拒绝。DNT、GPC 或标签页存储不可用时停用。
 
+## 可选联盟模块
+
+详见 [六个渠道的配置、接入及验收](AFFILIATES.md)。本站未启用推广，默认不展示联盟卡片。
+
 ## Cloudflare 静态发布
 
 使用 main 分支，构建命令 pnpm build，输出目录 dist。使用 Node 24 和 package.json 指定的 pnpm 版本。默认预览包含 noindex、禁止抓取的 robots.txt 和空 sitemap。预览环境不配置正式发布变量。

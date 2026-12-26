@@ -1,5 +1,7 @@
 ---
 import Field from '../Field.astro'
+import Card from '../affiliates/Card.astro'
+import { offerFor } from '../affiliate-site'
 import AnalyticsChoice from '../AnalyticsChoice.astro'
 import Layout from '../Layout.astro'
 import { materials, type Material } from '../materials'
@@ -7,6 +9,7 @@ export function getStaticPaths(){return materials.map(m=>({params:{slug:m.slug},
 interface Props {m:Material}
 const {m}=Astro.props
 const title=m.name+' Calculator'
+const offer=offerFor(Astro.site?.origin,Astro.url.pathname)
 ---
 <Layout title={title+' – Cubic Yards, Bags & Cost'} description={m.intro+' Enter feet and inches to get a shopping list and compare prices before tax.'}>
 <a class="back" href="/">← All calculators</a>
@@ -60,5 +63,6 @@ const title=m.name+' Calculator'
 <h2>Common questions</h2>{m.faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}
 <p>Reviewed {m.reviewed} · <a href="/methodology/">Formulas and rounding</a> · {materials.filter(x=>x!==m).map(x=><a href={'/'+x.slug+'/'}>{x.name} Calculator</a>)}</p>
 </article>
+{offer && <Card offer={offer}/>}
 <script>import '../client'</script>
 </Layout>

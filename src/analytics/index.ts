@@ -1,6 +1,7 @@
 import { record, type Action } from './session'
 import { createTag } from './ga4'
 import { createPVUV } from './pvuv'
+import { bindAffiliateClicks } from '../affiliates/clicks'
 
 const preference = import.meta.env.YARD_PVUV ? 'yck:pvuv:consent' : 'yck:analytics'
 const selfTest = 'yck:selftest'
@@ -20,7 +21,8 @@ function initAnalytics(): ((action: Action) => void) | undefined {
   const status = panel.querySelector('[role=status]')!
   const yes = panel.querySelector('button[data-allow]')!
   const no = panel.querySelector('button[data-deny]')!
-  const tag = import.meta.env.YARD_PVUV ? createPVUV(id) : createTag(id)
+  const pvuv = import.meta.env.YARD_PVUV ? createPVUV(id) : undefined
+  const tag = pvuv ?? createTag(id)
   function blocked() {
     return (
       new URLSearchParams(location.search).get('selftest') === '1' ||
@@ -60,9 +62,13 @@ function initAnalytics(): ((action: Action) => void) | undefined {
   no.addEventListener('click', () => update(false))
   const tool = tools[location.pathname as keyof typeof tools]
   if (!tool) return
+  const maySend = () => allowed && !blocked() && sessionStorage.getItem(preference) === 'yes'
+  if (pvuv && import.meta.env.YARD_AFFILIATES === 'on') {
+    bindAffiliateClicks(document, maySend, () => pvuv.send('affiliate_click', tool))
+  }
   return (action) => {
     try {
-      if (!allowed || blocked() || sessionStorage.getItem(preference) !== 'yes') return
+      if (!maySend()) return
       record(sessionStorage, tool, action, Date.now(), tag.send)
     } catch {
       // A blocked tag or unavailable storage must never disrupt calculation or copying.

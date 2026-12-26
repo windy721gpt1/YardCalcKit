@@ -18,12 +18,19 @@ try {
   const config = (name) => import('../astro.config.mjs?case=' + name)
   for (const key of ['SITE_URL', 'CONTACT_EMAIL', 'RELEASE', 'PVUV_ENABLED']) delete process.env[key]
   process.env.CF_PAGES = '1'
+  delete process.env.AFFILIATES_ENABLED
   process.env.CF_PAGES_URL = 'https://abcd1234.yardcalckit.pages.dev'
   const deployed = (await config('pages')).default
+  const affiliateFlag = cfg => JSON.parse(cfg.vite.define['import.meta.env.YARD_AFFILIATES'])
+  assert.equal(affiliateFlag(deployed), '')
+  process.env.AFFILIATES_ENABLED = 'true'
+  assert.equal(affiliateFlag((await config('partners')).default), 'on')
   assert.equal(deployed.site, 'https://yardcalckit.com')
   assert.equal(JSON.parse(deployed.vite.define['import.meta.env.FEEDBACK']), 'contact@yardcalckit.com')
   assert.equal(JSON.parse(deployed.vite.define['import.meta.env.YARD_PVUV']), 'AkdWNCM7')
   process.env.CF_PAGES_BRANCH = 'feature'
+  assert.equal(affiliateFlag((await config('preview-partners')).default), '')
+  delete process.env.AFFILIATES_ENABLED
   assert.equal((await config('feature')).default.site, undefined)
   process.env.CF_PAGES_BRANCH = 'main'
   process.env.CF_PAGES_URL = 'https://another.pages.dev'
@@ -111,6 +118,7 @@ try {
   ]) {
     const url = process.env.SITE_URL + '/' + route
     const html = read(route + 'index.html')
+    assert.doesNotMatch(html, /data-affiliate|affiliate_click|ui\.awin\.com|partnerstack\.com|sponsored|track\.test/)
     assert.ok(!html.includes('G-TEST123456'))
     assert.ok(html.includes('rel="canonical" href="' + url + '"'), url)
     assert.ok(!html.includes('noindex'))

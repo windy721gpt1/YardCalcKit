@@ -1,11 +1,13 @@
 ---
+import { offerFor } from './affiliate-site'
+const affiliate = offerFor(Astro.site?.origin, Astro.url.pathname)
 const pvuv = import.meta.env.YARD_PVUV
 const id = pvuv || import.meta.env.YARD_GA4
 ---
 {Astro.site && id && (
   <section id="analytics-choice" data-origin={Astro.site.origin} hidden aria-label="Analytics preferences">
     <h2>Optional analytics</h2>
-    <p>{pvuv ? 'May we use PVUV.ai, cookies and browser storage to count visits and calculator actions and detect bots?' : 'May we use Google Analytics and session cookies to count calculator actions?'} Your numbers and shopping list stay on this device. You can change your choice here at any time. <a href="/privacy/">Privacy details</a></p>
+    <p>{pvuv ? 'May we use PVUV.ai, cookies and browser storage to count visits and calculator actions and detect bots?' : 'May we use Google Analytics and session cookies to count calculator actions?'} {pvuv && affiliate && 'This includes clicks on affiliate links.'} Your numbers and shopping list stay on this device. You can change your choice here at any time. <a href="/privacy/">Privacy details</a></p>
     <div class="actions">
       <button type="button" data-allow>Allow analytics</button>
       <button type="button" data-deny>Decline analytics</button>
