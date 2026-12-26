@@ -52,4 +52,6 @@
 
 ## 正式发布
 - [x] 向 Cloudflare Pages 添加主域名，配置 main 正式构建、PVUV 和别名重定向。
-- [ ] 复核线上 HTTPS、重定向、收录配置、联系邮箱和真实统计，提交 GSC。
+- [x] 6e13f6d 正式部署成功。HTTPS 七页 200、自引用 canonical、无 noindex，robots 允许抓取，sitemap 七条，缺失页 404。联系邮箱启用 Cloudflare 邮件保护，PVUV 隔离页可访问。
+- [x] Cloudflare Bulk Redirects 的 yardcalckit_aliases 列表已生效。www 和默认 Pages 域名实测 301，保留路径和查询参数。
+- [ ] 提交 GSC 并检查核心 URL，待真实访客同意后核对 PVUV。
