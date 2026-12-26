@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { preview } from 'astro'
 import { chromium } from 'playwright-core'
 import { verifyCalculator } from './flows.mjs'
@@ -16,6 +16,12 @@ const routes = {
 }
 let browser
 try {
+  for (const file of readdirSync('dist/_astro').filter((file) => file.endsWith('.js'))) {
+    assert.doesNotMatch(
+      readFileSync('dist/_astro/' + file, 'utf8'),
+      /googletagmanager\.com|google-analytics\.com|pvuv\.ai|AkdWNCM7|yck:events:/,
+    )
+  }
   const systemChrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
   browser = await chromium.launch({
     channel: 'chrome',
@@ -55,6 +61,9 @@ try {
       assert.equal(await page.innerText('h1'), routes[route])
       assert.match(await page.getAttribute('meta[name=robots]', 'content'), /noindex/)
       assert.equal(await page.locator('link[rel=canonical]').count(), 0)
+      assert.equal(await page.locator('#analytics-choice').count(), 0)
+      if (route === '/privacy/')
+        assert.match(await page.innerText('article'), /Analytics are off on this build/)
       await fit()
       if (process.env.SHOTS && width === 1280 && route === '/')
         await page.screenshot({ path: 'dist/home.png' })
@@ -125,6 +134,7 @@ try {
     console.log(width, 'px passed')
   }
   assert.deepEqual(errors, [])
+  assert.ok(requests.every((url) => url.startsWith(origin + '/')))
   const plain = await browser.newPage({ javaScriptEnabled: false })
   const titles = new Set(),
     descriptions = new Set()
@@ -140,7 +150,12 @@ try {
       .locator('a[href]')
       .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')))
     for (const link of links)
-      assert.ok(link in routes || link.startsWith('https://www.nist.gov/'), link)
+      assert.ok(
+        link in routes ||
+          link.startsWith('https://www.nist.gov/') ||
+          link === 'https://policies.google.com/technologies/partner-sites',
+        link,
+      )
     if (route.includes('calculator')) {
       assert.match(await plain.innerText('body'), /Enable JavaScript/)
       assert.match(

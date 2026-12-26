@@ -1,4 +1,5 @@
 import { calculate, format, dollars } from './engine'
+import { track } from './analytics'
 const form = document.querySelector('form')!
 const get = (id: string) => document.getElementById(id)!
 const put = (id: string, value: string) => {
@@ -11,13 +12,16 @@ let edited = false
 let list = ''
 let revision = 0
 
-function render() {
+function render(edit?: 'edit' | 'switch') {
   revision++
   put('feedback', '')
   fallback.hidden = true
   fallback.value = ''
   const data = Object.fromEntries(new FormData(form)) as Record<string, string>
   const r = calculate(data)
+  if (edit && get('sample').hidden) {
+    track?.({ kind: edit, valid: r.volume !== null, compared: r.difference !== null })
+  }
   for (const key of ['mode', 'source']) {
     form.querySelectorAll<HTMLElement>('[data-' + key + ']').forEach((el) => {
       el.toggleAttribute('hidden', el.dataset[key] !== (data[key] || 'direct'))
@@ -148,9 +152,16 @@ function render() {
 }
 
 form.addEventListener('submit', (e) => e.preventDefault())
-form.addEventListener('input', () => {
+form.addEventListener('input', (event) => {
   edited = true
-  render()
+  const input = event.target
+  render(
+    event.isTrusted && input instanceof HTMLInputElement
+      ? input.type === 'radio'
+        ? 'switch'
+        : 'edit'
+      : undefined,
+  )
 })
 for (const field of fields)
   field.addEventListener('blur', () => {
@@ -182,14 +193,16 @@ get('load').onclick = () => {
   if (!edited || confirm('Replace your entries with the example?')) reset(true)
 }
 get('reset').onclick = () => reset()
-get('copy').onclick = async () => {
+get('copy').onclick = async (event) => {
   const current = revision
+  const manual = event.isTrusted && get('sample').hidden && list.length > 0
   try {
     await navigator.clipboard.writeText(list.trim())
     if (current === revision) {
       fallback.hidden = true
       fallback.value = ''
       put('feedback', 'Copied')
+      if (manual) track?.({ kind: 'copy' })
     }
   } catch {
     if (current !== revision) return

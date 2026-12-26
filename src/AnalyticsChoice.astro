@@ -1,0 +1,26 @@
+---
+const pvuv = import.meta.env.YARD_PVUV
+const id = pvuv || import.meta.env.YARD_GA4
+---
+{Astro.site && id && (
+  <section id="analytics-choice" data-origin={Astro.site.origin} hidden aria-label="Analytics preferences">
+    <h2>Optional analytics</h2>
+    <p>{pvuv ? 'May we use PVUV.ai, cookies and browser storage to count visits and calculator actions and detect bots?' : 'May we use Google Analytics and session cookies to count calculator actions?'} Your numbers and shopping list stay on this device. You can change your choice here at any time. <a href="/privacy/">Privacy details</a></p>
+    <div class="actions">
+      <button type="button" data-allow>Allow analytics</button>
+      <button type="button" data-deny>Decline analytics</button>
+    </div>
+    <p role="status"></p>
+  </section>
+)}
+<script>
+  import './analytics'
+</script>
+<style>
+  section {margin: 2rem auto; max-width: 750px; padding:1.25rem; border:1px solid var(--line);border-radius:1rem;background:white}
+  h2 {font-size:1.15rem}
+  .actions {flex-wrap:wrap;margin-top:1rem}
+  button {background:white;color:var(--green);font-size:.95rem}
+  button:hover,button[aria-pressed=true] {background:var(--green);color:white}
+  [role=status] {font-size:.9rem}
+</style>

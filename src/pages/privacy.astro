@@ -1,7 +1,34 @@
 ---
 import Layout from '../Layout.astro'
+import AnalyticsChoice from '../AnalyticsChoice.astro'
+const pvuv = import.meta.env.YARD_PVUV
+const ga4 = import.meta.env.YARD_GA4
 ---
 <Layout title="Privacy" description="How YardCalcKit handles measurements, quotes, copied lists and feedback."><article><h1>Privacy</h1>
-<p>Calculations run in your browser. We don’t send your measurements, quotes or shopping list to a server or save them between visits. Copying a list puts it on your device’s clipboard if permitted.</p>
-<p>Analytics are off. We use no advertising scripts or tracking cookies. The hosting provider may process standard request information such as your IP address to serve the site.</p>
-<p>If you <a href="/contact/">email feedback</a>, the maintainer receives your address and message to respond. Please leave out private project details.</p></article></Layout>
+<h2>Your measurements and prices</h2>
+<p>Calculations run in your browser. We don’t send your measurements, prices, delivery fees, shopping list or other form entries to a server or save them between visits. Copying puts the list on your device’s clipboard if permitted.</p>
+<h2>Optional analytics</h2>
+{!pvuv && !ga4 && <p><strong>Analytics are off on this build.</strong> No analytics script is loaded and no analytics cookies are set.</p>}
+{pvuv && <>
+<p>After you opt in, PVUV.ai counts page views and visitors and helps distinguish people from automated traffic. We load its script in a separate document with the page path, without the query string, fragment or referring page.</p>
+<p>PVUV.ai receives network information including your IP address and may process browser, screen and device signals, approximate location, visit times and traffic quality information. First-party cookies can identify returning visitors for about 13 months and may be renewed. A visitor ID in local storage may last until cleared. See the <a href="https://www.pvuv.ai/privacy" rel="noreferrer">PVUV.ai privacy policy</a>.</p>
+</>}
+<p>Where available, analytics start off. You can use every calculator without agreeing. If you allow analytics, we use four actions to understand how often people finish a calculation, compare costs or copy a list.</p>
+<ul>
+  <li><strong>start</strong> records the first manual edit to a number field.</li>
+  <li><strong>complete</strong> records the first valid volume.</li>
+  <li><strong>compare</strong> records the first comparison with both delivery fees and totals known.</li>
+  <li><strong>copy</strong> records the first successful copy.</li>
+</ul>
+<p>The only custom detail sent with each action is the calculator name (topsoil or mulch). Examples, including edits to them, are excluded. We count each action once per calculator in a tab until 30 minutes of inactivity. Reset clears the form without restarting that timer.</p>
+{ga4 && <p>After you opt in, Google may use session cookies, browser and device information, network information such as your IP address, and automatic session events to provide analytics. See <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">how Google uses data from partner sites</a>.</p>}
+<p>We do not display ads or enable advertising personalization.</p>
+<h2>Your choice</h2>
+{pvuv && <p>When you withdraw consent, PVUV.ai may send a final page exit event as the tracker closes. Your choice applies to this tab. Browser cookies and local storage can be shared across tabs.</p>}
+<p>When available, use the controls below or under the calculator to allow or decline analytics. Declining stops future tracking. It doesn’t erase events already sent. We use tab storage for your choice, the last activity time and which actions have been counted. Closing the tab normally clears this storage. You can clear site data in your browser.</p>
+<p>If your browser signals Global Privacy Control or Do Not Track, or blocks tab storage, analytics stay off.</p>
+<AnalyticsChoice />
+<h2>Hosting and contact</h2>
+<p>Cloudflare may process standard request information such as your IP address to deliver the site.</p>
+<p>If you <a href="/contact/">email feedback</a>, the maintainer receives your address and message to respond. Please leave out private project details.</p></article>
+</Layout>

@@ -24,7 +24,50 @@ try {
   await assert.rejects(config('no-tls'), /Production requires/)
   process.env.SITE_URL = 'https://yard.test'
   process.env.CF_PAGES_BRANCH = 'feature'
+  process.env.GA4_ENABLED = 'true'
+  process.env.GA4_MEASUREMENT_ID = 'G-TEST123456'
+  process.env.PVUV_ENABLED = 'false'
   assert.equal((await config('preview')).default.site, undefined)
+  const setting = async (name) =>
+    JSON.parse((await config(name)).default.vite.define['import.meta.env.YARD_GA4'])
+  assert.equal(await setting('branch'), '')
+  process.env.CF_PAGES_BRANCH = 'main'
+  process.env.RELEASE = 'preview'
+  assert.equal(await setting('no-release'), '')
+  process.env.RELEASE = 'production'
+  process.env.GA4_MEASUREMENT_ID = 'bad-id'
+  assert.equal(await setting('invalid'), '')
+  process.env.GA4_MEASUREMENT_ID = 'G-TEST123456'
+  const pvuv = async (name) =>
+    JSON.parse((await config(name)).default.vite.define['import.meta.env.YARD_PVUV'])
+  process.env.PVUV_SITE_ID = 'Site1234'
+  assert.equal(await pvuv('disabled-pvuv'), '')
+  process.env.PVUV_ENABLED = 'true'
+  assert.equal(await setting('no-dual-tracking'), '')
+  assert.equal(await pvuv('active-pvuv'), 'Site1234')
+  process.env.CF_PAGES_BRANCH = 'feature'
+  assert.equal(await pvuv('preview-pvuv'), '')
+  process.env.CF_PAGES_BRANCH = 'main'
+  delete process.env.PVUV_SITE_ID
+  assert.equal(await pvuv('other-domain'), '')
+  process.env.PVUV_SITE_ID = 'AkdWNCM7'
+  assert.equal(await pvuv('wrong-domain-with-id'), '')
+  delete process.env.PVUV_SITE_ID
+  process.env.SITE_URL = 'https://yardcalckit.com/'
+  assert.equal(await pvuv('registered-domain'), 'AkdWNCM7')
+  process.env.RELEASE = 'preview'
+  assert.equal(await pvuv('preview-with-domain'), '')
+  process.env.RELEASE = 'production'
+  process.env.PVUV_ENABLED = 'false'
+  assert.equal(await pvuv('switch-off'), '')
+  process.env.PVUV_ENABLED = 'true'
+  for (const value of ['', 'YOUR_SITE_ID', '<script>']) {
+    process.env.PVUV_SITE_ID = value
+    assert.equal(await pvuv('invalid-pvuv-' + value.length), '')
+    assert.equal(await setting('no-fallback-' + value.length), '')
+  }
+  delete process.env.GA4_ENABLED
+  assert.equal(await setting('disabled'), '')
   Object.assign(process.env, {
     RELEASE: 'production',
     CF_PAGES_BRANCH: 'main',
@@ -44,6 +87,7 @@ try {
   ]) {
     const url = process.env.SITE_URL + '/' + route
     const html = read(route + 'index.html')
+    assert.ok(!html.includes('G-TEST123456'))
     assert.ok(html.includes('rel="canonical" href="' + url + '"'), url)
     assert.ok(!html.includes('noindex'))
     assert.ok(map.includes('<loc>' + url + '</loc>'))

@@ -1,5 +1,6 @@
 ---
 import Field from '../Field.astro'
+import AnalyticsChoice from '../AnalyticsChoice.astro'
 import Layout from '../Layout.astro'
 import { materials, type Material } from '../materials'
 export function getStaticPaths(){return materials.map(m=>({params:{slug:m.slug},props:{m}}))}
@@ -52,6 +53,7 @@ const title=m.name+' Calculator'
 <button type="button" id="copy">Copy list</button><span id="feedback" role="status"></span>
 <textarea hidden readonly aria-label="Select and copy your list"></textarea></section>
 </form>
+<AnalyticsChoice />
 <article>
 <h2>How to calculate {m.name.toLowerCase()}</h2><p>{m.method}</p>
 <h3>Worked example</h3><p>{m.worked} Example prices only.</p><p>{m.limit}</p>

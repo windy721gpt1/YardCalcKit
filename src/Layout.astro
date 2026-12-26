@@ -1,5 +1,6 @@
 ---
 import './style.css'
+import AnalyticsChoice from './AnalyticsChoice.astro'
 interface Props { title:string; description:string; missing?:boolean }
 const {title,description,missing}=Astro.props
 const path=Astro.url.pathname
@@ -12,6 +13,12 @@ const path=Astro.url.pathname
 <title>{title} | YardCalcKit</title>
 <meta name="description" content={description}/>
 <link rel="icon" href="/icon.svg"/>
+{(import.meta.env.YARD_GA4 || import.meta.env.YARD_PVUV) && <script is:inline>
+  // A maintainer may start a self-test on any page, including the homepage.
+  if (new URLSearchParams(location.search).get('selftest') === '1') {
+    try { sessionStorage.setItem('yck:selftest', '1') } catch {}
+  }
+</script>}
 {Astro.site&&!missing?<link rel="canonical" href={new URL(path,Astro.site)}/>:<meta name="robots" content="noindex, nofollow"/>}
 </head>
 <body>
@@ -19,6 +26,8 @@ const path=Astro.url.pathname
 <a class="brand" href="/"><img src="/icon.svg" alt="" width="37" height="37"/>YardCalcKit</a>
 <nav><a href="/" aria-current={path==='/'||path.includes('calculator')?'page':undefined}>Calculators</a><a href="/methodology/">Methodology</a><a href="/about/">About</a></nav>
 </div></header>
-<main class="wrap"><slot/></main>
+<main class="wrap"><slot/>
+{import.meta.env.YARD_PVUV && !missing && !path.includes('calculator') && path!=='/privacy/' && <AnalyticsChoice />}
+</main>
 <footer><div class="wrap bar"><strong>© YardCalcKit</strong><nav><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></nav></div></footer>
 </body></html>
