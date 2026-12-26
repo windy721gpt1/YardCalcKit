@@ -160,6 +160,7 @@ try {
   await check('mulch', 'start', 'complete', 'copy')
   for (const path of ['/', '/methodology/', '/about/', '/contact/', '/terms/', '/privacy/']) {
     await go(path)
+    assert.equal(await page.locator('head meta[name="msvalidate.01"]').count(), path === '/' ? 1 : 0)
     assert.equal((await tracker()).url, origin + path)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
