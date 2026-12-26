@@ -49,3 +49,7 @@
 - [x] Cloudflare Email Routing 已启用，收件地址已验证，`contact@yardcalckit.com` 转发规则为 Active，Catch-all 保持关闭。
 - [x] 使用 `CONTACT_EMAIL=contact@yardcalckit.com` 临时构建，确认联系页邮件链接正确，8 个 HTML 文件均未出现个人 Gmail 地址。
 - [x] 站长确认已收到转发测试邮件，正式联系地址为 contact@yardcalckit.com。
+
+## 正式发布
+- [x] 向 Cloudflare Pages 添加主域名，配置 main 正式构建、PVUV 和别名重定向。
+- [ ] 复核线上 HTTPS、重定向、收录配置、联系邮箱和真实统计，提交 GSC。

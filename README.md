@@ -63,6 +63,6 @@ pnpm preview --host 127.0.0.1 --port 4321
 
 使用 main 分支，构建命令 pnpm build，输出目录 dist。使用 Node 24 和 package.json 指定的 pnpm 版本。默认预览包含 noindex、禁止抓取的 robots.txt 和空 sitemap。预览环境不配置正式发布变量。
 
-仅在生产构建环境设置 RELEASE=production、SITE_URL（确认的 HTTPS 主域名，不含路径）、CONTACT_EMAIL（可公开的有效邮箱）。缺少配置会终止正式构建。邮箱会出现在公开页面中。
+Cloudflare Pages 的 yardcalckit.pages.dev 项目 main 分支默认启用正式构建，使用 https://yardcalckit.com、contact@yardcalckit.com 和 PVUV。显式设置 RELEASE=preview 或 PVUV_ENABLED=false 可分别恢复预览或关闭统计，修改后需重新构建。其他环境正式构建需指定 RELEASE=production、SITE_URL 和 CONTACT_EMAIL。邮箱会出现在公开页面中。
 
 上线时配置别名到主域的永久重定向。核对七个页面的 HTTPS、200、自引用 canonical、联系地址和 404。确认 robots.txt 和 sitemap.xml 后提交 Google Search Console。详见 TASKS.md。

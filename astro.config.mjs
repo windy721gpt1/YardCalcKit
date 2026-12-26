@@ -1,7 +1,17 @@
 import { defineConfig } from 'astro/config'
-const { SITE_URL, CONTACT_EMAIL, RELEASE, CF_PAGES_BRANCH } = process.env
+const { CF_PAGES_BRANCH, CF_PAGES_URL, CF_PAGES } = process.env
+const productionPages =
+  CF_PAGES === '1' &&
+  CF_PAGES_BRANCH === 'main' &&
+  /^https:\/\/(?:[a-z0-9-]+\.)?yardcalckit\.pages\.dev\/?$/i.test(CF_PAGES_URL || '')
+const {
+  SITE_URL = productionPages ? 'https://yardcalckit.com' : undefined,
+  CONTACT_EMAIL = productionPages ? 'contact@yardcalckit.com' : undefined,
+  RELEASE = productionPages ? 'production' : undefined,
+  PVUV_ENABLED = productionPages ? 'true' : 'false',
+} = process.env
 const live = RELEASE === 'production' && (!CF_PAGES_BRANCH || CF_PAGES_BRANCH === 'main')
-const usePVUV = process.env.PVUV_ENABLED === 'true'
+const usePVUV = PVUV_ENABLED === 'true'
 // Public embed ID, restricted to the registered production origin.
 const registeredSiteId = 'AkdWNCM7'
 const onRegisteredHost = /^https:\/\/yardcalckit\.com\/?$/i.test(SITE_URL || '')

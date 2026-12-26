@@ -16,6 +16,21 @@ try {
     CONTACT_EMAIL: '',
   })
   const config = (name) => import('../astro.config.mjs?case=' + name)
+  for (const key of ['SITE_URL', 'CONTACT_EMAIL', 'RELEASE', 'PVUV_ENABLED']) delete process.env[key]
+  process.env.CF_PAGES = '1'
+  process.env.CF_PAGES_URL = 'https://abcd1234.yardcalckit.pages.dev'
+  const deployed = (await config('pages')).default
+  assert.equal(deployed.site, 'https://yardcalckit.com')
+  assert.equal(JSON.parse(deployed.vite.define['import.meta.env.FEEDBACK']), 'contact@yardcalckit.com')
+  assert.equal(JSON.parse(deployed.vite.define['import.meta.env.YARD_PVUV']), 'AkdWNCM7')
+  process.env.CF_PAGES_BRANCH = 'feature'
+  assert.equal((await config('feature')).default.site, undefined)
+  process.env.CF_PAGES_BRANCH = 'main'
+  process.env.CF_PAGES_URL = 'https://another.pages.dev'
+  assert.equal((await config('fork')).default.site, undefined)
+  process.env.RELEASE = 'production'
+  process.env.CONTACT_EMAIL = ''
+  process.env.SITE_URL = ''
   await assert.rejects(config('missing'), /Production requires/)
   process.env.SITE_URL = 'https://yard.test'
   await assert.rejects(config('missing-mail'), /Production requires/)
